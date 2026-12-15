@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Assignments (1 - 13)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        /* Left Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: #0f172a;
+            border-bottom: 1px solid #334155;
+        }
+        .sidebar-header h1 {
+            font-size: 18px;
+            color: #38bdf8;
+            margin-bottom: 4px;
+        }
+        .sidebar-header p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .nav-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-btn:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+        .nav-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .badge {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 12px;
+            min-width: 26px;
+            text-align: center;
+        }
+        /* Main Content Area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .topbar {
+            height: 56px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .current-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .ctrl-btn {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .ctrl-btn:hover {
+            background: #475569;
+        }
+        .ctrl-btn.primary {
+            background: #4f46e5;
+            border-color: #6366f1;
+        }
+        .ctrl-btn.primary:hover {
+            background: #4338ca;
+        }
+        /* Live Preview & Code View */
+        .workspace {
+            flex: 1;
+            position: relative;
+            background: #ffffff;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        .code-panel {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            overflow: auto;
+        }
+        .code-panel.visible {
+            display: block;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        pre {
+            background: #1e293b;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: 160px;
+                border-right: none;
+                border-bottom: 1px solid #334155;
+            }
+            .sidebar-header {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar with all 13 Assignments -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>JS Assignments</h1>
+        </div>
+        <div class="nav-list" id="navList"></div>
+    </aside>
+
+    <!-- Main Viewer -->
+    <main class="main-area">
+        <header class="topbar">
+            <div class="current-title" id="currentTitle">Assignment 1: Leap Year Checker</div>
+            <div class="controls">
+                <button class="ctrl-btn" id="prevBtn" onclick="changeAssignment(-1)">&larr; Prev</button>
+                <button class="ctrl-btn" id="nextBtn" onclick="changeAssignment(1)">Next &rarr;</button>
+                <button class="ctrl-btn primary" id="toggleCodeBtn" onclick="toggleCode()">View Code</button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <!-- Each assignment runs inside an isolated iframe via srcdoc -->
+            <iframe id="previewFrame" title="Assignment Output"></iframe>
+
+            <!-- Toggleable Source Code Viewer -->
+            <div class="code-panel" id="codePanel">
+                <div class="code-header">
+                    <span id="codeFileName" style="font-weight:bold; color:#38bdf8;">Assignment1.html</span>
+                    <button class="ctrl-btn" onclick="copyCode()" id="copyBtn">Copy Code</button>
+                </div>
+                <pre><code id="codeDisplay"></code></pre>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // All 13 assignments stored cleanly in one array
+        const assignments = [{"num": 1, "title": "Leap Year Checker", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Leap Year Checker</title>\n    <style>\n        body{\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            min-height: 100vh;\n            margin: 0;\n            background: linear-gradient(135deg,#667eea,#764ba2);\n        }\n        .main{\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n            height: 330px;\n            width: 360px;\n            background-color: #ffffff;\n            box-shadow: 0 15px 35px rgba(0,0,0,0.25);\n            border-radius: 25px;\n            padding: 25px;\n            box-sizing: border-box;\n        }\n        h1{\n            margin-top: 10px;\n            margin-bottom: 25px;\n            color: #333;\n            font-size: 28px;\n        }\n        input{\n            height: 45px;\n            width: 80%;\n            padding: 0 15px;\n            box-sizing: border-box;\n            border: 2px solid #ddd;\n            border-radius: 12px;\n            font-size: 16px;\n            text-align: center;\n        }\n        button{\n            margin-top: 25px;\n            height: 45px;\n            width: 45%;\n            color: white;\n            background: linear-gradient(135deg,#667eea,#764ba2);\n            border: none;\n            border-radius: 12px;\n            cursor: pointer;\n            font-size: 16px;\n            font-weight: bold;\n            transition: 0.3;\n        }\n        button:hover{\n            transform: translateY(-3px);\n            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.4);\n        }\n        #res{\n            margin-top: 20px;\n            font-size: 18px;\n            font-weight: bold;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"main\">\n        <h1>Leap Year Checker</h1>\n        <input type=\"Number\" name=\"\" id=\"year\" placeholder=\"Enter Year\">\n        <button onclick=\"checkleapyear()\">Check</button>\n            <div id=\"res\"></div>\n            <div id=\"res\"></div>\n    </div>\n    <script>\n        function checkleapyear(){\n            let y=document.getElementById(\"year\").value\n            let r=document.getElementById(\"res\")\n            if(y==\"\"){\n              r.innerHTML=`<p style=color:green>${y} is a Leap Year</p>`\n            }\n            else if((y%4==0 && y%100 !== 0) || y%400==0){\n                r.innerHTML=`<p style=color:green>${y} is a Leap Year</p>`\n            }\n            else{\n                r.innerHTML=`<p style=color:red>${y} is not a Leap Year</p>`\n            }\n        }\n    <\/script>\n</body>\n</html>"}, {"num": 2, "title": "Armstrong Number Finder", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>armstrong number finder</title>\n    <style>\n        body{\n            margin: 0;\n            height: 100vh;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            background: linear-gradient(135deg,#667eea,#764ba2);\n            font-family: arial, sans-serif;\n        }\n        .container{\n            width: 300px;\n            padding: 25px;\n            background: white;\n            border-radius: 15px;\n            box-shadow: 0 5px 15px #4445;\n            text-align: center;\n        }\n\n        h2{\n            color: #333;\n\n        }\n        \n        input {\n            width: 90%;\n            padding: 10px;\n            margin: 8px 0;\n            border: 1px solid #ccc;\n            border-radius: 8px;\n        }\n\n        button{\n            width: 100%;\n            padding: 12px;\n            margin-top: 10px;\n            background: #4caf4c;\n            color: white;\n            border: none;\n            border-radius: 8px;\n            cursor: pointer;\n        }\n\n        button:hover {\n            background: #388e3c;\n\n        }\n\n        output {\n            margin-top: 15px;\n            padding: 10px;\n            background: #f1f5ff;\n            border-radius: 8px;\n            overflow-wrap: anywhere;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h2>Armstrong Number Finder</h2>\n\n        <input type=\"number\" id=\"start\" placeholder=\"Enter Start Limit\">\n        <input type=\"number\" id=\"end\" placeholder=\"Enter End Limit\">\n\n        <button onclick=\"findarmstrong()\">Find Armstrong Number</button>\n     <div id=\"output\"></div> \n\n    </div>\n    <script>\n        function findarmstrong() {\n            let start = Number(document.getElementById(\"start\").value);\n            let end = Number(document.getElementById(\"end\").value);\n            let result = \"\";\n            for (let num = start;num <= end; num++) {\n                let sum = 0,temp = num;\n                let digits = num.toString().length;\n                while (temp > 0) {\n                    let d = temp % 10;\n                    sum += d ** digits;\n                    temp = Math.floor(temp /10);\n                }\n                if (sum === num){\n                    result += num + \" \";\n                }\n            }\n            if (result === \"\") {\n                document.getElementById(\"output\").innerHTML = \n                \"<b> No Armstrong Number Found in this range </b>\";\n            } else {\n                document.getElementById(\"output\").innerHTML = \n                \"<b> Armstrong Number :</b>\" + result;\n            }\n\n        }\n    <\/script>\n</body>\n</html>"}, {"num": 3, "title": "Chess Board Layout", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Chess Board Layout</title>\n    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css\">\n    <style>\n        #board{\n          width: 480px;\n          border: 3px solid black;\n          margin: 30px auto;  \n        }\n        .cell{\n            height: 60px;\n            width: 60px;\n            display: inline-block;\n            font-size: 30px;\n            text-align: center;\n            line-height: 60px;\n        }\n        .white{\n            background-color: #fff;\n        }\n        .black{\n            background-color: #333;\n        }\n        .p-black{\n            color: firebrick;\n        }\n        .p-white{\n            color: goldenrod;\n        }\n        h2{\n            text-align: center;\n        }\n    </style>\n</head>\n<body>\n    <h2><u><b>Chess Board Layout</b></u></h2>\n    <div id=\"board\"></div>\n<script>\n    let board = document.getElementById(\"board\")\n    let cell = \"\";\n    let pieces = [\n    \"fa-chess-rook\",\n    \"fa-chess-knight\",\n    \"fa-chess-bishop\",\n    \"fa-chess-queen\",\n    \"fa-chess-king\",\n    \"fa-chess-bishop\",\n    \"fa-chess-knight\",\n    \"fa-chess-rook\"\n];\n    for(let i = 0 ; i < 8 ; i++){\n        for(let j = 0 ; j < 8 ; j++){\n            let color = (i + j) % 2 == 0 ? \"white\" : \"black\";\n        let pie = \"\";\n        if(i == 0 || i == 7){\n            let cellcolor = i == 0 ? \"p-black\" : \"p-white\";\n            pie = `<i class = \"fa-solid ${cellcolor} ${pieces[j]}\"></i>`;\n\n        }\n        else if(i === 1){\n                pie = `<i class = \"fa-solid p-black fa-chess-pawn\"></i>`\n        }\n        else if(i === 6){\n            pie = `<i class = \"fa-solid p-white fa-chess-pawn\"></i>`\n        }\n        cell += `<div class = \"cell ${color}\">${pie}</div>`\n        }\n        board.innerHTML = cell;    \n    }\n<\/script>\n</body>\n</html>"}, {"num": 4, "title": "Student Details Table", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>student table</title>\n    <style>\n        body {\n            font-family: arial,sans-serif;\n            padding: 30px;\n            background: #f0f4ff;\n        }\n        h2 {\n            text-align: center;\n            color: #333;\n        }\n\n        table {\n            border-collapse: collapse;\n            width: 100%;\n            margin-top: 20px;\n            background: white;\n            box-shadow: 0 4px 12px #0002;\n            overflow: hidden;\n        }\n\n        th {\n            background: #4f46e5;\n            color: white;\n            padding: 14px;\n            font-size: 16px;\n        }\n        td {\n            text-align: center;\n            padding: 12px;\n            border-bottom: 1px solid #ddd;\n        }\n        tr:hover {\n            background: #e0e7ff;\n        }\n    </style>\n</head>\n<body>\n    <h2>student details table </h2>\n    <table id=\"tab\"></table>\n\n    <script>\n        let students = [\n            [1, \"Amit\",\"Bca\", \"Ajmer\", 9876543210],\n            [2, \"Riya\",\"Bca\",\"Ajmer\", 9876543210],\n            [3, \"Kunal\",\"Bca\",\"Kota\", 9815643210],\n            [4, \"Sneha\",\"Bca\",\"Ajmer\", 9898743210],\n            [5, \"Rahul\",\"Bca\",\"Kota\", 9875683210],\n            [6, \"Priya\",\"Bca\",\"Ajmer\", 9875843210],\n            [7, \"Manish\",\"Bca\",\"Kota\", 9872783210],\n            [8, \"Divya\",\"Bca\",\"Ajmer\", 9878963210],\n            [9, \"Sanjay\",\"Bca\",\"Kota\", 9876263210],\n            [10, \"Pooja\",\"Bca\",\"Ajmer\", 9879043210],\n            [11, \"Karan\",\"Bca\",\"Ajmer\", 9877043210],\n            [12, \"Mohit\",\"Bca\",\"Kota\", 9876843210],\n            [13, \"Shyam\",\"Bca\",\"Ajmer\", 9878543210],\n            [14, \"Ram\",\"Bca\",\"Ajmer\", 9876543210],\n            [15, \"Vijay\",\"Bca\",\"Ajmer\", 9876543210],\n        ];\n        let header = [\"student id\", \"student name\", \"student class\",\"student city\",\"student contact\"];\n        \n        \n        let table = document.getElementById(\"tab\")\n\n        let row = \" \"\n        for(let head of header ){\n            row +=`<th>${head}</th>`\n        }\n        table.innerHTML = row\n        for(let i = 0 ; i < students.length;i++){\n            let row = \"<tr>\"\n                for(let j = 0; j <students[i].length ; j++){\n                    row += `<td>${students[i][j]}</td>`\n                }\n                row +=\"<tr>\"\n                table.innerHTML +=row\n        }\n\n    <\/script>\n</body>\n</html>"}, {"num": 5, "title": "Three Lowest & Highest Numbers", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Minimum & Maximum</title>\n    <style>\n        body{\n            font-family: Arial, sans-serif;\n            background: linear-gradient(135deg, #667eea, #7646a2);\n            min-height: 100vh;\n            margin: 0;\n            padding: 30px 15px;\n            box-sizing: border-box;\n\n        }\n        h2{\n            text-align: center;\n            color: white;\n            margin: 20px 0 40px;\n        }\n        .container{\n            display: flex;\n            justify-content: center;\n            flex-wrap: wrap;\n            gap: 25px;\n\n        }\n        .card{\n            width: 250px;\n            padding: 25px 15px;\n            text-align: center;\n            background: white;\n            border-radius: 15px;\n            box-shadow: 0 5p 20px #0003;\n            transition: 0.3s;\n        }\n\n        .card:hover{\n            transform: translateY(-5px);\n        }\n        .card h3{\n            color: #555;\n            margin: 0 0 15px;\n        }\n\n        .result{\n            color: #667eea ;\n            font-size: 22px;\n            font-weight: bold;\n        }\n    </style>\n</head>\n<body>\n    <h2>Three Lowest & Heighest Number</h2>\n\n    <div class=\"container\">\n        <div class=\"card\">\n            <h3>Lowest Numbers</h3>\n            <div class=\"result\" id=\"low\"></div>\n        </div>\n        <div class=\"card\">\n            <h3>Heighest Number</h3>\n            <div class=\"result\" id=\"high\"></div>\n        </div>\n    </div>\n    <script>\n        let arr = [33, 27, 1, 88, 65, 43, 67, 89, 34, 4, 33, 20]\n\n        document.getElementById(\"low\").innerHTML = min3(arr).join(\", \")\n        document.getElementById(\"high\").innerHTML = max3(arr).join(\", \")\n\n        function min3(arr){\n            let min1 = Infinity\n            let min2 = Infinity\n            let min3 = Infinity\n\n            for(let i of arr){\n                if(i < min1){\n                    min3 = min2\n                    min2 = min1\n                    min1 = i\n                }\n                else if(i < min2){\n                    min3 = min2\n                    min2 = i\n                }\n                else if(i < min3){\n                    min3 = i\n                }\n            }\n            return [min1, min2, min3]\n        }\n\n        function max3(arr){\n            let max1 = -Infinity\n            let max2 = -Infinity\n            let max3 = -Infinity\n\n            for(let i of arr){\n                if(i > max1){\n                    max3 = max2\n                    max2 = max1\n                    max1 = i\n                }\n                else if(i > max2){\n                    max3 = max2\n                    max2 = i\n                }\n                else if(i > max3){\n                    max3 = i\n                }\n            }\n            return [max1, max2, max3]\n        }\n\n    <\/script>\n</body>\n</html>"}, {"num": 6, "title": "Alphabetical Sort of String", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Assignment 6</title>\n    <style>\n        body{\n            font-family: Arial, sans-serif;\n            background: linear-gradient(135deg, #667eea,\n            #764ba2);\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            min-height: 100vh;\n            margin: 0;\n        }\n\n        .container{\n            background: white;\n            padding: 30px;\n            width: 350px;\n            border-radius: 15px;\n            box-shadow: 0 10px 25px; rgba(0,0,0,0.2);\n            text-align: center;\n        }\n        h2{\n            font-size: 22px;\n            margin-bottom: 25px;\n            color: #312e81;\n        }\n\n        p{\n            font-size: 16px;\n            margin: 15px, 0;\n            padding: 12px;\n            background: #f1f3ff;\n            border-radius: 8px;\n            color: #374151;\n        }\n        .result{\n            display: block;\n            margin-top: 8px;\n            font-size: 22px;\n            font-weight: bold;\n            color: #6d28d9;\n            letter-spacing: 2px;\n            word-wrap: break-word;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h2>Alphabetical Sort of String</h2>\n        <p>Original String: <span id=\"original\"></span></p>\n        <p>Sorted String: <span class=\"result\"  id=\"sorted\"></span></p>\n    </div>  \n    <script>\n        let str = \"dEcole\"\n        function alphasort(str){\n            let ar = str.trim()\n            let arr = ar.split(\"\")\n            for(let i = 0 ; i < arr.length ; i++){\n                for(let j = 0 ; j < arr.length-1 ; j++){\n                    if(arr[j].toLowerCase() > arr[j+1].toLowerCase()){\n                        let temp = arr[j]\n                        arr[j] = arr[j+1]\n                        arr[j+1] = temp\n                    }\n                }\n            }\n            let result =\"\"\n            for(let value of arr){\n                result += value\n            }\n            return result\n        }\n        document.getElementById(\"original\").textContent = str\n        document.getElementById(\"sorted\").textContent = alphasort(str)\n    <\/script>\n</body>\n</html>"}, {"num": 7, "title": "Password Strength Checker", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Document</title>\n<style>\nbody{\nfont-family: Arial, Helvetica, sans-serif;\nbackground: #eef2ff;\ndisplay: flex;\njustify-content: center;\nalign-items: center;\nmin-height: 100vh;\nmargin: 0;\n}\n.container{\nbackground: white;\nwidth: 320px;\npadding: 25px;\nborder-radius: 12px;\nbox-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);\ntext-align: center;\n}\nh2{\ncolor: #373003;\nmargin-bottom: 20px;\n}\ninput{\nwidth: 100%;\npadding: 12px;\nborder: 1px solid #ccc;\nborder-radius: 6px;\nbox-sizing: border-box;\noutline: none;\n}\ninput:focus{\nborder-color: #6366f1;\n}\n.track{\nheight: 8px;\nbackground: #e5e7eb;\nborder-radius: 10px;\nmargin-top: 18px;\noverflow: hidden;\n}\n.strength{\nheight: 100%;\nwidth: 0%;\ntransition: 0.4s;\n}\n.poor{\nwidth: 33%;\nbackground: #ef4444;\n}\n.average{\nwidth: 66%;\nbackground: #f59e0f;\n}\n.good{\nwidth: 100%;\nbackground: #22c55e;\n}\n.strength-text{\nmargin-top: 12px;\nfont-size: 14px;\nfont-weight: bold;\ncolor: #555;\n}\n</style>\n</head>\n<body>\n<div class=\"container\">\n<h2>Password checker</h2>\n<input type=\"password\" id=\"password\" placeholder=\"Enter Your Password\">\n<div class=\"track\">\n<div class=\"strength\" id=\"strength-bar\"></div>\n</div>\n<div class=\"strength-text\" id=\"strength-text\">Strength:</div>\n</div>\n<script>\nlet pass = document.getElementById(\"password\")\nlet sb = document.getElementById(\"strength-bar\")\nlet st = document.getElementById(\"strength-text\")\npass.addEventListener(\"input\",()=>{\nlet val = pass.value\nlet stren = 0\nif(val.length>=8) stren++\nif(/[a-z]/.test(val)) stren++\nif(/[A-Z]/.test(val)) stren++\nif(/[0-z]/.test(val)) stren++\nif(/[!@#$%^&*()_+]/.test(val)) stren++\nsb.className=\"strength\";\nif(stren===0){\nst.textContent=\"strength:\";\n}\nelse if(stren<=3){\nsb.classList.add(\"poor\")\nst.textContent=\"strength: Poor\";\n}\nelse if(stren<=3){\nsb.classList.add(\"poor\")\nst.textContent=\"strength: Poor\";\n}\nelse if(stren===4){\nsb.classList.add(\"average\")\nst.textContent=\"strength: Average\";\n}\nelse{\nsb.classList.add(\"good\")\nst.textContent=\"strength: Good\";\n}\n})\n<\/script>\n</body>\n</html>"}, {"num": 8, "title": "Dynamic Style Form", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Dynamic style form</title>\n    <style>\n        *{\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n        }\n        body{\n            background: #f2f2f2;\n            padding: 40px 20px;\n            display: flex;\n            justify-content: center;\n            align-items: flex-start;\n            gap: 40px;\n            min-height: 100vh;\n        }\n        .container{\n            background: white;\n            padding: 25px 30px;\n            border-radius: 12px;\n            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);\n            width: 350px;\n        }\n        h2{\n            text-align: center;\n        }\n        label{\n            margin-top: 12px;\n            display: block;\n        }\n        input{\n            width: 100%;\n            padding: 10px 12px;\n            margin-top: 6px;\n            border: 1px solid #aaa;\n            border-radius: 6px;\n        }\n        button{\n            width: 100%;\n            padding: 12px 0;\n            margin-top: 10px;\n            background: #4a90e2;\n            color: wheat;\n            border: none;\n            border-radius: 8px;\n            font-size: 16px;\n            cursor: pointer;\n            font-weight: bold;\n        }\n        .result-box{\n            flex: 1;\n            min-height:200px;\n            padding: 24px;\n            border-radius: 12px;\n            background-color: #fff;\n            border: 2px dashed#888;\n            font-size: 20px;\n            display: flex;\n            justify-content: center;\n            text-align: center;\n            align-items: center;\n            color: #444;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h2>Style Customizer</h2>\n        <label> Enter Text</label>\n        <input type=\"text\" id=\"txt\" placeholder=\"type your text here\">\n        \n        <label> Font Size</label>\n        <input type=\"text\" id=\"fontsize\" placeholder=\"eg 24px\">\n        \n        <label> Font Color</label>\n        <input type=\"text\" id=\"fontcolor\" placeholder=\"eg red or \n        #ff000\">\n        \n        <label> Background Color</label>\n        <input type=\"text\" id=\"bgcolor\" placeholder=\"lightblue or #e6f7ff\">\n        <button id=\"apply8tn\">apply style</button>\n    </div>\n    \n        <div id=\"result\" class=\"result-box\">\n            Your styled text will appear here..  \n        </div>\n        <script>\n            let imp = document.getElementById(\"txt\")\n            let fontsize = document.getElementById(\"fontsize\")\n            let fontcolor = document.getElementById(\"fontcolor\")\n            let bgcolor = document.getElementById(\"bgcolor\")\n            let btn = document.getElementById(\"apply8tn\")\n            let result = document.getElementById(\"result\")\n            btn.addEventListener(\"click\",()=>{\n                let text = imp.value\n                let color = fontcolor.value\n                let size = fontsize.value\n                let bg = bgcolor.value\n                result.innerText = text || \"no text given\"\n                result.style.cssText =`color:${color}; background-color:${bg};font-size:${size}`\n                \n            } )\n        <\/script>\n    \n</body>\n</html>"}, {"num": 9, "title": "Student Form (Popup Window)", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Document</title>\n    <Style>\n        *{\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n        body{\n            font-family: Arial, sans-serif;\n            background: linear-gradient(135deg, #e0f2fe, #eef2ff);\n            min-height: 100vh;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n        }\n        .form-box{\n            width: 350px;\n            background: white;\n            padding: 30px;\n            border-radius: 15px;\n            box-shadow: 0 8px 25px rgba(0, 80, 150, 0.15);\n            border: 1px solid #dbeafe;\n        }\n        h3{\n            text-align: center;\n            color: #2563ab;\n            font-size: 25px;\n            margin-bottom: 20px;\n        }\n        input{\n            width: 100%;\n            padding: 12px;\n            margin-top: 13px;\n            border: 1px solid #bfdbfe;\n            border-radius: 7px;\n            box-sizing: 15px;\n            outline: none;\n            transition: 0.3s;\n        }\n        input:focus{\n            border-color: #3b82f6;\n            box-shadow: 0 0 5px rgba(59, 130, 246, 0.25);\n        }\n        button{\n            width: 100%;\n            padding: 12px;\n            margin-top: 20px;\n            background: #3b82f6;\n            color: white;\n            border: none;\n            border-radius: 7px;\n            font-size: 16px;\n            font-weight: bold;\n            cursor: pointer;\n            transition: 0.38s;\n        }\n        button:hover{\n            background: #1d4ed8;\n            transform: translateY(-2px);\n        }\n    </Style>\n</head>\n<body>\n    <div class=\"form-box\">\n        <h3>Student Form</h3>\n        <input type=\"text\" id=\"Name\" placeholder=\"Name\">\n        <input type=\"number\" id=\"Age\" placeholder=\"Age\">\n        <input type=\"text\" id=\"Cls\" placeholder=\"Class\">\n        <input type=\"text\" id=\"C\" placeholder=\"City\">\n        <input type=\"number\" id=\"Phone\" placeholder=\"Phone No.\">\n\n        <button onclick=\"openWin()\">Submit</button>\n    </div>\n    <script>\n        function openWin(){\n            let nameVal = document.getElementById(\"Name\").value\n            let ageVal = document.getElementById(\"Age\").value\n            let clsVal = document.getElementById(\"Cls\").value\n            let cityVal = document.getElementById(\"C\").value\n            let phoneVal = document.getElementById(\"Phone\").value\n\n            let win = window.open(\"\", \"DOC\", \"width=350, height=320\");\n            win.document.write(\"<body Style = 'font-family : Arial; background: #ef2fd; padding: 20px'>\");\n            win.document.write(\"<h3 Style = 'color : #1565c0; text-align: center;'>Student Details</h3>\");\n\n            win.document.write(\"<p><b>Name:</b>\" + nameVal + \"</p>\")\n            win.document.write(\"<p><b>Age:</b>\" + ageVal + \"</p>\")\n            win.document.write(\"<p><b>Class:</b>\" + clsVal + \"</p>\")\n            win.document.write(\"<p><b>City:</b>\" + cityVal + \"</p>\")\n            win.document.write(\"<p><b>Phone:</b>\" + [phoneVal + \"</p>\")\n        }\n    <\/script>\n</body>\n</html>"}, {"num": 10, "title": "String Combinations", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>String Combination</title>\n    <style>\n        body{\n            font-family: Arial, sans-serif;\n            background: linear-gradient(135deg , #667eea , #764ba2);\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            min-height: 100vh;\n            margin: 0;\n        }\n        .container{\n            background: white;\n            padding: 30px;\n            width: 350px;\n            border-radius: 15px;\n            box-shadow: 0 8px 25px rgba(0,0,0,0.2);\n            text-align: center;\n\n        }\n        h2{\n            font-size: 22px;\n            color: #333;\n            margin-bottom: 20px;\n            text-align: center;\n        }\n        #output{\n            background: #f1f3ff;\n            border: 1px solid #c7d2fe;\n            border-radius: 10px;\n            padding: 15px;\n            font-size: 20px;\n            color: #4338ca;\n            font-weight: 2;\n            word-wrap: break-word;\n\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h2 id=\"heading\"></h2>\n        <div id=\"output\"></div>\n    </div>\n    <script>\n        let str = \"MAT\";\n        document.getElementById(\"heading\").textContent=\"String Combination of  \" + str;\n        function combination(s){\n            let a = [];\n            for(let i=0; i < s.length; i++){\n                let temp=\"\";\n                for(let j=i; j<s.length; j++){\n                    temp+= s[j];\n                    a.push(temp);\n                }\n            }\n            return a.join(\" , \");\n        }\n        document.getElementById(\"output\").innerHTML=combination(str);\n    <\/script>\n</body>\n</html>"}, {"num": 11, "title": "Dynamic Nav Bar", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Dynamic Nav Bar</title>\n    <style>\n        *{\n            margin: 0;\n        }\n        .menuBar{\n            background: #2f3652;\n            color: white;\n            display: flex;\n            justify-content: space-around;\n            align-items: center;\n            padding: 20px;\n        }\n        .menuitem{\n            font-size: 2rem;\n            font-weight: 500;\n            position: relative;\n            cursor: pointer;\n            transition: color 0.3s ease;\n        }\n        .menuitem:hover{\n            color: #ffca28;\n        }\n        .menuitem::after{\n            content: \" \";\n            position: absolute;\n            left: 0;\n            bottom: -8px;\n            width: 0;\n            height: 3px;\n            background:#ffca28 ;\n            transition: width 0.3s ease;\n        }\n        .menuitem:hover::after,.menuitem:active::after{\n            width: 100%;\n        }\n    </style>\n</head>\n<body>\n    <script>\n        let body =document.querySelector(\"body\")\n        let nav = document.createElement(\"div\")\n        nav.classList.add(\"menuBar\")\n        body.append(nav)\n        let item =[\"Home\",\"About\",\"Blog\",\"Contact\"];\n        for(let val of item){\n            let box = document.createElement(\"div\")\n            box.classList.add(\"menuitem\")\n            box.innerText=val\n            nav.append(box)\n        }\n    <\/script>\n</body>\n</html>"}, {"num": 12, "title": "Mouse Events on Multiple Images", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Mouse Events on Multiple Images</title>\n    <style>\n        body{\n            text-align: center;\n        }\n        h2{\n            margin-bottom: 20px;\n        }\n        .image-container{\n            display: flex;\n            flex-wrap: wrap;\n            justify-content: center;\n            gap: 20px;\n        }\n        img{\n            width: 350px;\n        }\n        .label{\n            margin-top: 10px;\n            font-size: 18px;\n        }\n    </style>\n</head>\n<body>\n    <h2>Mouse Events on Multiple Images</h2>\n\n    <div class=\"image-container\">\n        <div>\n            <img id=\"img1\" alt=\"image1\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\">\n            <p class=\"label\">Click - Change Border + Src</p>\n        </div>\n        <div>\n            <img  id=\"img2\" alt=\"image2\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\">\n            <p class=\"label\">Mouse Enter - Grow + Shadow</p>\n        </div>\n        <div>\n            <img id=\"img3\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\" alt=\"image3\">\n            <p class=\"label\">Mouse Leave - Reset Style</p>\n        </div>\n        <div>\n            <img id=\"img4\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\" alt=\"image4\">\n            <p class=\"Label\">dbllick - Change Image </p>\n        </div>\n        <div>\n            <img id=\"img5\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\" alt=\"image5\">\n            <p class=\"label\">Right Click - Special Border</p>\n        </div>\n        <div>\n            <img id=\"img6\" src=\"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\" alt=\"image6\">\n            <p class=\"label\">mousemove - Glow Color</p>\n        </div>\n    </div>\n    <script>\n    // Image 1 -> Click\n    let img1 = document.getElementById(\"img1\");\n    img1.addEventListener(\"click\", () => {\n        img1.style.border = \"5px solid #e91e63\";\n        img1.src = \"https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg\"\n    });\n    // Image 2 -> Click\n    let img2 = document.getElementById(\"img2\");\n    img2.addEventListener(\"mouseenter\", () =>{\n        img2.style.width = \"380px\";\n        img2.style.height = \"280px\";\n        img2.style.transition = \"all 0.5s linear\";\n        img2.style.boxShadow = \"0 10px 20px rgba(0,0,0,0.5)\";\n\n    });\n    //Image 3 -> mouseleave\n    let img3 = document.getElementById(\"img3\");\n    img3.addEventListener(\"mouseleave\", () =>{\n        img3.style.width = \"320px\";\n        img3.style.height = \"220px\";\n        img3.style.border = \"5px solid #4caf50\";\n        img3.style.transition = \"all 0.5s linear\";\n\n    });\n    //Image 4 -> dbclick\n    let img4 = document.getElementById(\"img4\");\n    img4.addEventListener(\"dblclick\", () =>{\n        img4.src = \"https://4kwallpapers.com/images/walls/thumbs_3t/8239.jpg\"\n        img4.style.border = \"5px solid #3f51b5\";\n\n    });\n    // Image 5 -> contextmenu (right click)\n    let img5 = document.getElementById(\"img5\");\n    img5.addEventListener(\"contextmenu\", (e) =>{\n        e.preventDefault();\n        img5.style.border = \"5px dashed #ff9800\";\n    });\n    // Image 6 -> mousemove (dynamic glow)\n    let img6 = document.getElementById(\"img6\");\n    img6.addEventListener(\"mousemove\", (e) =>{\n        let r = Math.floor(Math.random() * 256)\n        let g = Math.floor(Math.random() * 256)\n        let b = Math.floor(Math.random() * 256)\n        img6.style.boxShadow = `0 0 15px rgb(${r}, ${g}, ${b})`;\n        img6.style.transition = \"all 0.5s linear\";\n    });\n    <\/script>\n</body>\n</html>"}, {"num": 13, "title": "Number & Star Patterns", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Number Pattern</title>\n    <style>\n        body{\n            background-color: #f1f5f9;\n            display: flex;\n            flex-direction: column;\n            justify-content: center;\n            align-items: center;\n            min-height: 100vh;\n            margin: 0;\n            font-family: 'Courier New', Courier, monospace;\n        }\n        h1{\n            color: #5b4b8a;\n            font-size: 36px;\n            margin-bottom: 35px;\n            letter-spacing: 2px;\n        }\n        .container{\n            display: flex;\n            flex-wrap: wrap;\n            justify-content: center;\n            gap: 30px;\n        }\n        .box{\n            width: 250px;\n            height: 320px;\n            background: #e9e4ff;\n            border: 2px solid #b8a9e8;\n            border-radius: 15px;\n            padding: 20px;\n            color: #393052;\n            white-space: pre;\n            cursor: pointer;\n            box-shadow: 0 8px 20px rgba(100, 80, 150, 0.15);\n            transition: all 0.3s ease;\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n            justify-content: center;\n            text-align: center;\n            overflow: hidden;\n            font-size: 1.1rem;\n            font-weight: bold;\n        }\n        .box:hover{\n            transform: translate(-8px);\n            box-shadow: 0 12px 25px rgba(100, 80, 150, 0.25);\n            background: #f4f0ff;\n        }\n        .box::before{\n            content: \"Hover to Genrate\";\n            font-size: 1rem;\n            color: #7865b5;\n            margin-bottom: 10px;\n            text-transform: uppercase;\n            letter-spacing: 2px;\n        }\n    </style>\n</head>\n<body>\n    <h1>Number Pattern</h1>\n    <div class=\"container\">\n        <div id=\"pattern1\" class=\"box\">Hover for Stars</div>\n        <div id=\"pattern2\" class=\"box\">Hover for Mirrored Numbers</div>\n        <div id=\"pattern3\" class=\"box\">Hover for Squre Pattern</div>\n    </div>\n    <script>\n        document.getElementById(\"pattern1\").addEventListener('mouseenter',function(){\n            let result=\"\";\n            let n=5;\n            for(let i=n;i>=1;i--){\n                for(let j=1;j<=i;j++){\n                    result += \"*\";\n                }\n                result += \"\\n\";\n            }\n            for(let i=2;i<=n;i++){\n                for(let j=1;j<=i;j++){\n                    result += \"*\";\n                }\n                result += \"\\n\";\n            }\n            this.innerText=result;\n        })\n        document.getElementById(\"pattern2\").addEventListener('mouseenter',function(){\n            let result=\"\";\n            let n=5;\n            for(let i=n;i>=1;i--){\n                for(let j=1;j<=i;j++){\n                    result += i;\n                }\n                let spaces = (n-i)*2;\n                for(let s=1;s<=spaces;s++){\n                    result += \" \";\n                }\n                for(let j=1;j<=i;j++){\n                    result += i;\n                }\n                result += \"\\n\";\n            }\n            this.innerText=result;\n        })\n        document.getElementById(\"pattern3\").addEventListener('mouseenter',function(){\n            let result=\"\";\n            let size=4;\n            for(let i=size;i>= -size;i--){\n                for(let j=size;j>= -size;j--){\n                    let val = Math.max(Math.abs(i),Math.abs(j))+1;\n                    result += val;\n                }\n                result += \"\\n\";\n            }\n            this.innerText=result;\n        })\n    <\/script>\n</body>\n</html>"}];
+
+        let currentIndex = 0;
+        let showingCode = false;
+
+        const navList = document.getElementById("navList");
+        const currentTitle = document.getElementById("currentTitle");
+        const previewFrame = document.getElementById("previewFrame");
+        const codePanel = document.getElementById("codePanel");
+        const codeDisplay = document.getElementById("codeDisplay");
+        const codeFileName = document.getElementById("codeFileName");
+        const toggleCodeBtn = document.getElementById("toggleCodeBtn");
+
+        // Build sidebar buttons dynamically
+        assignments.forEach((item, index) => {
+            const btn = document.createElement("button");
+            btn.className = "nav-btn";
+            btn.innerHTML = `<span class="badge">${item.num}</span><span>${item.title}</span>`;
+            btn.onclick = () => loadAssignment(index);
+            navList.appendChild(btn);
+        });
+
+        // Load selected assignment into the preview iframe
+        function loadAssignment(index) {
+            currentIndex = index;
+            const item = assignments[index];
+
+            // Update active button in sidebar
+            const buttons = document.querySelectorAll(".nav-btn");
+            buttons.forEach((b, i) => b.classList.toggle("active", i === index));
+
+            // Update header and iframe content
+            currentTitle.textContent = `Assignment ${item.num}: ${item.title}`;
+            previewFrame.srcdoc = item.code;
+
+            // Update code viewer
+            codeFileName.textContent = `Assignment${item.num}.html`;
+            codeDisplay.textContent = item.code;
+        }
+
+        // Previous / Next navigation
+        function changeAssignment(step) {
+            let next = currentIndex + step;
+            if (next < 0) next = assignments.length - 1;
+            if (next >= assignments.length) next = 0;
+            loadAssignment(next);
+        }
+
+        // Switch between Live Output and Source Code
+        function toggleCode() {
+            showingCode = !showingCode;
+            codePanel.classList.toggle("visible", showingCode);
+            toggleCodeBtn.textContent = showingCode ? "Live Output" : "View Code";
+        }
+
+        // Copy current assignment code to clipboard
+        function copyCode() {
+            navigator.clipboard.writeText(assignments[currentIndex].code);
+            const copyBtn = document.getElementById("copyBtn");
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => copyBtn.textContent = "Copy Code", 1500);
+        }
+
+        // Load Assignment 1 by default on startup
+        loadAssignment(0);
+    </script>
+</body>
+</html>

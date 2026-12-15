@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Events on Multiple Images</title>
+    <style>
+        body{
+            text-align: center;
+        }
+        h2{
+            margin-bottom: 20px;
+        }
+        .image-container{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        img{
+            width: 350px;
+        }
+        .label{
+            margin-top: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Mouse Events on Multiple Images</h2>
+
+    <div class="image-container">
+        <div>
+            <img id="img1" alt="image1" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg">
+            <p class="label">Click - Change Border + Src</p>
+        </div>
+        <div>
+            <img  id="img2" alt="image2" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg">
+            <p class="label">Mouse Enter - Grow + Shadow</p>
+        </div>
+        <div>
+            <img id="img3" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg" alt="image3">
+            <p class="label">Mouse Leave - Reset Style</p>
+        </div>
+        <div>
+            <img id="img4" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg" alt="image4">
+            <p class="Label">dbllick - Change Image </p>
+        </div>
+        <div>
+            <img id="img5" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg" alt="image5">
+            <p class="label">Right Click - Special Border</p>
+        </div>
+        <div>
+            <img id="img6" src="https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg" alt="image6">
+            <p class="label">mousemove - Glow Color</p>
+        </div>
+    </div>
+    <script>
+    // Image 1 -> Click
+    let img1 = document.getElementById("img1");
+    img1.addEventListener("click", () => {
+        img1.style.border = "5px solid #e91e63";
+        img1.src = "https://4kwallpapers.com/images/walls/thumbs_3t/28644.jpg"
+    });
+    // Image 2 -> Click
+    let img2 = document.getElementById("img2");
+    img2.addEventListener("mouseenter", () =>{
+        img2.style.width = "380px";
+        img2.style.height = "280px";
+        img2.style.transition = "all 0.5s linear";
+        img2.style.boxShadow = "0 10px 20px rgba(0,0,0,0.5)";
+
+    });
+    //Image 3 -> mouseleave
+    let img3 = document.getElementById("img3");
+    img3.addEventListener("mouseleave", () =>{
+        img3.style.width = "320px";
+        img3.style.height = "220px";
+        img3.style.border = "5px solid #4caf50";
+        img3.style.transition = "all 0.5s linear";
+
+    });
+    //Image 4 -> dbclick
+    let img4 = document.getElementById("img4");
+    img4.addEventListener("dblclick", () =>{
+        img4.src = "https://4kwallpapers.com/images/walls/thumbs_3t/8239.jpg"
+        img4.style.border = "5px solid #3f51b5";
+
+    });
+    // Image 5 -> contextmenu (right click)
+    let img5 = document.getElementById("img5");
+    img5.addEventListener("contextmenu", (e) =>{
+        e.preventDefault();
+        img5.style.border = "5px dashed #ff9800";
+    });
+    // Image 6 -> mousemove (dynamic glow)
+    let img6 = document.getElementById("img6");
+    img6.addEventListener("mousemove", (e) =>{
+        let r = Math.floor(Math.random() * 256)
+        let g = Math.floor(Math.random() * 256)
+        let b = Math.floor(Math.random() * 256)
+        img6.style.boxShadow = `0 0 15px rgb(${r}, ${g}, ${b})`;
+        img6.style.transition = "all 0.5s linear";
+    });
+    </script>
+</body>
+</html>
